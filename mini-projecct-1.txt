@@ -1,0 +1,136 @@
+import java.util.Scanner;
+
+public class ConnectFour {
+
+    static final int ROWS = 6;
+    static final int COLS = 7;
+    static char[][] board = new char[ROWS][COLS];
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        char currentPlayer = 'X';
+        boolean playAgain = true;
+
+        while (playAgain) {
+            initializeBoard();
+            boolean gameOver = false;
+
+            while (!gameOver) {
+                printBoard();
+                System.out.print("Player " + currentPlayer + ", enter column (0-6): ");
+                int col = sc.nextInt();
+
+                // Validate input
+                if (col < 0 || col >= COLS) {
+                    System.out.println("Invalid column! Try again.");
+                    continue;
+                }
+
+                int row = dropPiece(col, currentPlayer);
+
+                if (row == -1) {
+                    System.out.println("Column full! Try another.");
+                    continue;
+                }
+
+                // Check win
+                if (checkWin(row, col, currentPlayer)) {
+                    printBoard();
+                    System.out.println("🎉 Player " + currentPlayer + " wins!");
+                    gameOver = true;
+                }
+                // Check draw
+                else if (isBoardFull()) {
+                    printBoard();
+                    System.out.println("It's a draw!");
+                    gameOver = true;
+                }
+
+                // Switch player
+                currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+            }
+
+            System.out.print("Play again? (yes/no): ");
+            String choice = sc.next();
+            playAgain = choice.equalsIgnoreCase("yes");
+        }
+
+        sc.close();
+    }
+
+    // Initialize board
+    static void initializeBoard() {
+        for (int i = 0; i < ROWS; i++) {
+            for (int j = 0; j < COLS; j++) {
+                board[i][j] = '.';
+            }
+        }
+    }
+
+    // Print board
+    static void printBoard() {
+        System.out.println();
+        for (int i = 0; i < ROWS; i++) {
+            for (int j = 0; j < COLS; j++) {
+                System.out.print(board[i][j] + " ");
+            }
+            System.out.println();
+        }
+        System.out.println("0 1 2 3 4 5 6\n");
+    }
+
+    // Drop piece
+    static int dropPiece(int col, char player) {
+        for (int i = ROWS - 1; i >= 0; i--) {
+            if (board[i][col] == '.') {
+                board[i][col] = player;
+                return i;
+            }
+        }
+        return -1; // column full
+    }
+
+    // Check win
+    static boolean checkWin(int row, int col, char player) {
+        return checkDirection(row, col, player, 1, 0) +   // vertical
+               checkDirection(row, col, player, 0, 1) +   // horizontal
+               checkDirection(row, col, player, 1, 1) +   // diagonal \
+               checkDirection(row, col, player, 1, -1)    // diagonal /
+               >= 4;
+    }
+
+    // Count pieces in one direction
+    static int checkDirection(int row, int col, char player, int dRow, int dCol) {
+        int count = 1;
+
+        // Forward
+        int r = row + dRow;
+        int c = col + dCol;
+        while (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] == player) {
+            count++;
+            r += dRow;
+            c += dCol;
+        }
+
+        // Backward
+        r = row - dRow;
+        c = col - dCol;
+        while (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] == player) {
+            count++;
+            r -= dRow;
+            c -= dCol;
+        }
+
+        return count;
+    }
+
+    // Check if board is full
+    static boolean isBoardFull() {
+        for (int j = 0; j < COLS; j++) {
+            if (board[0][j] == '.') {
+                return false;
+            }
+        }
+        return true;
+    }
+}
